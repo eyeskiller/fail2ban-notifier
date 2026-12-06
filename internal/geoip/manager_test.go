@@ -251,6 +251,7 @@ func TestManagerAvailableServices(t *testing.T) {
 	services := m.GetAvailableServices()
 	want := []string{
 		config.GeoIPServiceGeoLite2,
+		config.GeoIPServiceInternetData,
 		config.GeoIPServiceIPAPI,
 		config.GeoIPServiceIPGeolocation,
 		config.GeoIPServiceIPWhois,

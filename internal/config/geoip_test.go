@@ -30,6 +30,7 @@ func TestValidateGeoIPProviderNames(t *testing.T) {
 		GeoIPServiceGeoLite2,
 		GeoIPServiceIPAPI,
 		GeoIPServiceIPGeolocation,
+		GeoIPServiceInternetData,
 	} {
 		cfg := DefaultConfig()
 		cfg.GeoIP.Service = service

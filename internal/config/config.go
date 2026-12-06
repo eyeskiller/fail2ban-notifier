@@ -21,6 +21,7 @@ const (
 	GeoIPServiceGeoLite2      = "geolite2"
 	GeoIPServiceIPAPI         = "ipapi"
 	GeoIPServiceIPGeolocation = "ipgeolocation"
+	GeoIPServiceInternetData  = "internetdata"
 )
 
 // GeoIP defaults
@@ -201,6 +202,7 @@ func validateGeoIPConfig(config *Config) {
 		GeoIPServiceGeoLite2,
 		GeoIPServiceIPAPI,
 		GeoIPServiceIPGeolocation,
+		GeoIPServiceInternetData,
 	}
 	isValidService := false
 	for _, service := range validServices {

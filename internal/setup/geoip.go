@@ -30,6 +30,7 @@ func (w *SetupWizard) configureGeoIP() error {
 	fmt.Println("   2. GeoLite2        Fully offline, requires local MaxMind MMDB files")
 	fmt.Println("   3. ip-api.com      Legacy, HTTP-only, insecure, explicit consent required")
 	fmt.Println("   4. ipgeolocation.io HTTPS, requires an API key (free plan: 1,000 requests/day)")
+	fmt.Println("   5. InternetData     HTTPS, no API key needed; a paid key adds region and city")
 	fmt.Println()
 
 	current := w.cfg.GeoIP.Service
@@ -41,6 +42,8 @@ func (w *SetupWizard) configureGeoIP() error {
 		defaultChoice = "3"
 	case config.GeoIPServiceIPGeolocation:
 		defaultChoice = "4"
+	case config.GeoIPServiceInternetData:
+		defaultChoice = "5"
 	case config.GeoIPServiceIPWhois, "":
 		defaultChoice = "1"
 	}
@@ -84,6 +87,14 @@ func (w *SetupWizard) configureGeoIP() error {
 			w.cfg.GeoIP.APIKey = key
 			w.cfg.GeoIP.AllowInsecureHTTP = false
 		}
+	case "5", "internetdata", "internetdata.io":
+		currentKey := ""
+		if w.cfg.GeoIP.Service == config.GeoIPServiceInternetData {
+			currentKey = w.cfg.GeoIP.APIKey
+		}
+		w.cfg.GeoIP.APIKey = w.promptInput("  InternetData API key (optional, Enter to skip): ", currentKey, true)
+		w.cfg.GeoIP.Service = config.GeoIPServiceInternetData
+		w.cfg.GeoIP.AllowInsecureHTTP = false
 	default:
 		fmt.Printf("  ⚠  Unknown provider %q; keeping %s.\n", input, w.cfg.GeoIP.Service)
 	}
