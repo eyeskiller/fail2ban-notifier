@@ -275,9 +275,9 @@ as a non-root user, grant that user write access to the cache directory or point
 #### GeoIP troubleshooting
 
 - **`unsupported provider`**: use one of `ipwhois`, `geolite2`, `ipapi`,
-  `ipgeolocation`, or `internetdata`. Provider names are validated instead of silently replaced;
-  an unsupported name is logged as a warning and GeoIP lookups are skipped
-  while notifications are still delivered.
+  `ipgeolocation`, or `internetdata`. Provider names are validated instead of
+  silently replaced; an unsupported name is logged as a warning and GeoIP
+  lookups are skipped while notifications are still delivered.
 - **`allow_insecure_http` warning**: the legacy `ipapi` provider is selected but
   insecure transport has not been authorized. Follow the migration notes above.
 - **`rate limited`**: wait for the persisted cooldown to expire, or switch

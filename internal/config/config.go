@@ -71,7 +71,7 @@ type ConnectorConfig struct {
 type GeoIPConfig struct {
 	Enabled           bool   `json:"enabled"`
 	APIKey            string `json:"api_key,omitempty"`
-	Service           string `json:"service"`             // ipwhois, geolite2, ipapi, or ipgeolocation
+	Service           string `json:"service"`             // ipwhois, geolite2, ipapi, ipgeolocation, or internetdata
 	Cache             bool   `json:"cache"`               // Persist geolocation results across processes
 	TTL               int    `json:"ttl"`                 // Cache TTL in seconds
 	CachePath         string `json:"cache_path"`          // Persistent cache file

@@ -97,3 +97,48 @@ func TestInternetDataMismatchedIP(t *testing.T) {
 		t.Fatal("expected a mismatched IP to fail")
 	}
 }
+
+func TestInternetDataInvalidCoordinates(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, `{"ip":"8.8.8.8","location":{"latitude":91,"longitude":0}}`)
+	}))
+	defer server.Close()
+
+	_, err := newInternetDataService(testClient(server, true), server.URL, "").Lookup("8.8.8.8")
+	var providerErr *ProviderError
+	if !errors.As(err, &providerErr) || providerErr.Message != "response contained invalid coordinates" {
+		t.Fatalf("expected invalid coordinates to fail, got %v", err)
+	}
+}
+
+func TestInternetDataQuotaExhausted(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A used quota answers 429 without Retry-After.
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer server.Close()
+
+	_, err := newInternetDataService(testClient(server, true), server.URL, "").Lookup("8.8.8.8")
+	if cooldown, limited := rateLimitCooldown(err); !limited || cooldown != rateLimitMaximumCooldown {
+		t.Fatalf("cooldown = %v, %v; want %v, true", cooldown, limited, rateLimitMaximumCooldown)
+	}
+}
+
+func TestInternetDataServiceDefaults(t *testing.T) {
+	service := newInternetDataService(nil, "", "")
+	if got := service.GetName(); got != "internetdata.io" {
+		t.Errorf("GetName() = %q, want internetdata.io", got)
+	}
+	if service.baseURL != internetDataBaseURL {
+		t.Errorf("baseURL = %q, want %q", service.baseURL, internetDataBaseURL)
+	}
+	if service.client == nil {
+		t.Error("default client was not created")
+	}
+	if got := service.CacheFingerprint(); got != "anonymous" {
+		t.Errorf("keyless CacheFingerprint() = %q, want anonymous", got)
+	}
+	if got := newInternetDataService(nil, "", "key").CacheFingerprint(); got != "keyed" {
+		t.Errorf("keyed CacheFingerprint() = %q, want keyed", got)
+	}
+}

@@ -1,6 +1,7 @@
 package geoip
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -29,6 +30,16 @@ func newInternetDataService(client *http.Client, baseURL, apiKey string) *Intern
 
 func (s *InternetDataService) GetName() string {
 	return "internetdata.io"
+}
+
+// CacheFingerprint distinguishes keyless answers, which lack the region, city
+// and coordinates, from keyed ones, so adding a key does not serve cached
+// keyless entries until they expire.
+func (s *InternetDataService) CacheFingerprint() string {
+	if s.apiKey != "" {
+		return "keyed"
+	}
+	return "anonymous"
 }
 
 // internetDataResponse maps the fields of an address lookup that a
@@ -77,6 +88,14 @@ func (s *InternetDataService) Lookup(ip string) (*Info, error) {
 
 	var result internetDataResponse
 	if err := doJSON(ctx, s.client, req, "internetdata.io", &result); err != nil {
+		// InternetData answers a used quota with 429 and no Retry-After, and
+		// lookups stay refused until the quota resets. Apply the longest
+		// cooldown the rate limiter supports rather than retrying on the
+		// generic fallback interval.
+		var statusErr *HTTPStatusError
+		if errors.As(err, &statusErr) && statusErr.IsRateLimit() && statusErr.RetryAfter <= 0 {
+			statusErr.RetryAfter = rateLimitMaximumCooldown
+		}
 		return nil, err
 	}
 
@@ -85,6 +104,9 @@ func (s *InternetDataService) Lookup(ip string) (*Info, error) {
 		if !valid || responseIP != normalized {
 			return nil, &ProviderError{Provider: "internetdata.io", Message: "response contained an invalid or mismatched IP address"}
 		}
+	}
+	if !validCoordinates(result.Location.Latitude, result.Location.Longitude) {
+		return nil, &ProviderError{Provider: "internetdata.io", Message: "response contained invalid coordinates"}
 	}
 
 	info := &Info{

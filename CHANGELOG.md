@@ -122,3 +122,4 @@ First stable release of Fail2Ban Notifier.
 [1.0.0]: https://github.com/eyeskiller/fail2ban-notifier/releases/tag/1.0.0
 
 [v1.1.5]: https://github.com/eyeskiller/fail2ban-notifier/releases/tag/v1.1.5
+[Unreleased]: https://github.com/eyeskiller/fail2ban-notifier/compare/v1.1.5...HEAD
