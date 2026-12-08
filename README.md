@@ -142,6 +142,7 @@ never be used as a trusted signal for authentication or access control.
 | MaxMind GeoLite2 | `geolite2` | None (local MMDB) | No | No | Fully offline after database installation |
 | ip-api.com | `ipapi` | HTTP only | No | No | Legacy, explicitly insecure, requires consent |
 | ipgeolocation.io | `ipgeolocation` | HTTPS | Yes | No | Free plan with 1,000 requests/day; API key required |
+| InternetData | `internetdata` | HTTPS | Optional | No | Country, time zone and ASN without a key; a paid key adds region, city and coordinates |
 
 #### ipwho.is (recommended)
 
@@ -239,6 +240,13 @@ v3 IP Location API over HTTPS, and the free plan (1,000 requests/day) is enough
 for typical Fail2Ban usage. The key is sent in the query string as required by
 that API and is redacted from error messages.
 
+#### InternetData
+
+Set `"service": "internetdata"`. It works without an API key and returns the
+country, time zone and ASN. A paid key in `"api_key"` adds the region, city and
+coordinates, and is sent as an `Authorization: Bearer` header. Keys are at
+https://app.internetdata.io/api/keys.
+
 #### Persistent caching and rate limits
 
 GeoIP results are cached in a JSON file because Fail2Ban starts a short-lived
@@ -266,10 +274,10 @@ as a non-root user, grant that user write access to the cache directory or point
 
 #### GeoIP troubleshooting
 
-- **`unsupported provider`**: use one of `ipwhois`, `geolite2`, `ipapi`, or
-  `ipgeolocation`. Provider names are validated instead of silently replaced;
-  an unsupported name is logged as a warning and GeoIP lookups are skipped
-  while notifications are still delivered.
+- **`unsupported provider`**: use one of `ipwhois`, `geolite2`, `ipapi`,
+  `ipgeolocation`, or `internetdata`. Provider names are validated instead of
+  silently replaced; an unsupported name is logged as a warning and GeoIP
+  lookups are skipped while notifications are still delivered.
 - **`allow_insecure_http` warning**: the legacy `ipapi` provider is selected but
   insecure transport has not been authorized. Follow the migration notes above.
 - **`rate limited`**: wait for the persisted cooldown to expire, or switch
