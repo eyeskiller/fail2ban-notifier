@@ -5,10 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v1.1.6] - 2026-12-08
 
 ### Added
-- **InternetData provider**: `"service": "internetdata"` looks up the country, time zone and ASN over HTTPS without an API key; an optional paid key adds region, city and coordinates
+- **InternetData provider**: `"service": "internetdata"` looks up the country, time zone and ASN over HTTPS without an API key; an optional paid key adds region, city and coordinates. Keyless and keyed answers are cached separately, coordinates are validated, and an exhausted quota applies a long cooldown.
+- **Project website**: Feature overview, installation guide and support options at https://eyeskiller.github.io/fail2ban-notifier/.
+- **GitHub funding**: Ko-fi sponsorship through `.github/FUNDING.yml`.
+
+### Changed
+- Update `github.com/oschwald/maxminddb-golang/v2` to v2.9.1.
 
 ## [v1.1.5] - 2026-11-15
 
@@ -122,4 +127,4 @@ First stable release of Fail2Ban Notifier.
 [1.0.0]: https://github.com/eyeskiller/fail2ban-notifier/releases/tag/1.0.0
 
 [v1.1.5]: https://github.com/eyeskiller/fail2ban-notifier/releases/tag/v1.1.5
-[Unreleased]: https://github.com/eyeskiller/fail2ban-notifier/compare/v1.1.5...HEAD
+[v1.1.6]: https://github.com/eyeskiller/fail2ban-notifier/releases/tag/v1.1.6
