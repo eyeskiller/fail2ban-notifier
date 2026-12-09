@@ -143,6 +143,7 @@ never be used as a trusted signal for authentication or access control.
 | ip-api.com | `ipapi` | HTTP only | No | No | Legacy, explicitly insecure, requires consent |
 | ipgeolocation.io | `ipgeolocation` | HTTPS | Yes | No | Free plan with 1,000 requests/day; API key required |
 | InternetData | `internetdata` | HTTPS | Optional | No | Country, time zone and ASN without a key; a paid key adds region, city and coordinates |
+| IP2Location.io | `ip2locationio` | HTTPS | Optional | No | Keyless: 1,000 requests/day; a free key allows 50,000 requests/month |
 
 #### ipwho.is (recommended)
 
@@ -247,6 +248,14 @@ country, time zone and ASN. A paid key in `"api_key"` adds the region, city and
 coordinates, and is sent as an `Authorization: Bearer` header. Keys are at
 https://app.internetdata.io/api/keys.
 
+#### IP2Location.io
+
+Set `"service": "ip2locationio"`. It works without an API key (1,000 lookups a
+day). A free key in `"api_key"` raises that to 50,000 lookups a month; sign up
+at https://www.ip2location.io/sign-up. The key is sent in the query string as
+required by that API and is redacted from error messages. The notification
+shows the country, region, city, coordinates, UTC offset, ASN and network name.
+
 #### Persistent caching and rate limits
 
 GeoIP results are cached in a JSON file because Fail2Ban starts a short-lived
@@ -275,7 +284,7 @@ as a non-root user, grant that user write access to the cache directory or point
 #### GeoIP troubleshooting
 
 - **`unsupported provider`**: use one of `ipwhois`, `geolite2`, `ipapi`,
-  `ipgeolocation`, or `internetdata`. Provider names are validated instead of
+  `ipgeolocation`, `internetdata`, or `ip2locationio`. Provider names are validated instead of
   silently replaced; an unsupported name is logged as a warning and GeoIP
   lookups are skipped while notifications are still delivered.
 - **`allow_insecure_http` warning**: the legacy `ipapi` provider is selected but

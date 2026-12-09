@@ -31,6 +31,7 @@ func (w *SetupWizard) configureGeoIP() error {
 	fmt.Println("   3. ip-api.com      Legacy, HTTP-only, insecure, explicit consent required")
 	fmt.Println("   4. ipgeolocation.io HTTPS, requires an API key (free plan: 1,000 requests/day)")
 	fmt.Println("   5. InternetData     HTTPS, no API key needed; a paid key adds region and city")
+	fmt.Println("   6. IP2Location.io   HTTPS, no API key needed (1,000 requests/day); a free key allows 50,000 requests/month")
 	fmt.Println()
 
 	current := w.cfg.GeoIP.Service
@@ -44,6 +45,8 @@ func (w *SetupWizard) configureGeoIP() error {
 		defaultChoice = "4"
 	case config.GeoIPServiceInternetData:
 		defaultChoice = "5"
+	case config.GeoIPServiceIP2LocationIO:
+		defaultChoice = "6"
 	case config.GeoIPServiceIPWhois, "":
 		defaultChoice = "1"
 	}
@@ -94,6 +97,14 @@ func (w *SetupWizard) configureGeoIP() error {
 		}
 		w.cfg.GeoIP.APIKey = w.promptInput("  InternetData API key (optional, Enter to skip): ", currentKey, true)
 		w.cfg.GeoIP.Service = config.GeoIPServiceInternetData
+		w.cfg.GeoIP.AllowInsecureHTTP = false
+	case "6", "ip2locationio", "ip2location.io", "ip2location":
+		currentKey := ""
+		if w.cfg.GeoIP.Service == config.GeoIPServiceIP2LocationIO {
+			currentKey = w.cfg.GeoIP.APIKey
+		}
+		w.cfg.GeoIP.APIKey = w.promptInput("  IP2Location.io API key (optional, Enter to skip): ", currentKey, true)
+		w.cfg.GeoIP.Service = config.GeoIPServiceIP2LocationIO
 		w.cfg.GeoIP.AllowInsecureHTTP = false
 	default:
 		fmt.Printf("  ⚠  Unknown provider %q; keeping %s.\n", input, w.cfg.GeoIP.Service)
