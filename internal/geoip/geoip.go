@@ -84,6 +84,7 @@ func NewManager(cfg config.GeoIPConfig, logger *log.Logger) *Manager {
 	manager.services[config.GeoIPServiceIPAPI] = newIPAPIService(nil, "", cfg.AllowInsecureHTTP)
 	manager.services[config.GeoIPServiceIPGeolocation] = newIPGeolocationService(nil, "", cfg.APIKey)
 	manager.services[config.GeoIPServiceInternetData] = newInternetDataService(nil, "", cfg.APIKey)
+	manager.services[config.GeoIPServiceIP2LocationIO] = newIP2LocationIOService(nil, "", cfg.APIKey)
 
 	if cfg.Cache {
 		manager.cache = newPersistentCache(
