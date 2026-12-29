@@ -10,7 +10,7 @@ toolchain go1.26.12
 
 require (
 	github.com/maxmind/mmdbwriter v1.2.0
-	github.com/oschwald/maxminddb-golang/v2 v2.10.0
+	github.com/oschwald/maxminddb-golang/v2 v2.10.1
 	golang.org/x/term v0.49.0
 )
 
